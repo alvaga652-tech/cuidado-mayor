@@ -32,7 +32,7 @@
         };
     </script>
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -176,7 +176,7 @@
         // ==========================================================
         // 1. CONFIGURACIÓN Y DATOS INICIALES
         // ==========================================================
-        const STORAGE_KEY = 'cuidado_mayor_app_v3';
+        const STORAGE_KEY = 'cuidado_mayor_app_v4';
 
         const STAFF_USERS = [
             {
@@ -232,6 +232,37 @@
             { id: 'logs', label: 'Bitácora', icon: 'clipboard-list' }
         ];
 
+        function today() { return new Date().toLocaleDateString('es-MX'); }
+
+        // Cada día las tomas vuelven a pendiente; lo anterior queda en appData.audit
+        function rollDay() {
+            if (appData.day === today()) return false;
+            appData.medications.forEach(m => Object.assign(m, { status: 'Pendiente', administeredAt: null, administeredBy: null, reason: null }));
+            appData.day = today();
+            saveData();
+            return true;
+        }
+
+        function allergyTag(res) {
+            if (!res || !res.allergies || res.allergies.toLowerCase() === 'ninguna conocida') return '';
+            return `<p class="text-xs font-bold text-rose-700 mt-1">⚠ Alergias: ${escapeHtml(res.allergies)}</p>`;
+        }
+
+        function lateTag(m) {
+            return m.status === 'Pendiente' && m.time < getCurrentTimeStr() ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-semibold">Atrasada</span>' : '';
+        }
+
+        // Rangos ilustrativos: deben validarlos con el médico responsable
+        function vitalAlerts(v) {
+            const [sis, dia] = String(v.bp).split('/').map(Number);
+            const a = [];
+            if (sis > 140 || sis < 90 || dia > 90 || dia < 60) a.push('presión');
+            if (+v.glucose > 180 || +v.glucose < 70) a.push('glucosa');
+            if (+v.temp >= 37.8 || +v.temp < 35.5) a.push('temperatura');
+            if (+v.oxygen < 92) a.push('oxígeno');
+            return a.join(', ');
+        }
+
         function getInitialData() {
             return {
                 residents: [
@@ -249,7 +280,7 @@
                         vitals: [
                             {
                                 id: 'vit-1',
-                                date: 'Hoy, 08:00',
+                                date: today() + ', 08:00',
                                 bp: '128/78',
                                 glucose: '104',
                                 temp: '36.5',
@@ -274,7 +305,7 @@
                         vitals: [
                             {
                                 id: 'vit-2',
-                                date: 'Hoy, 08:15',
+                                date: today() + ', 08:15',
                                 bp: '132/82',
                                 glucose: '142',
                                 temp: '36.6',
@@ -299,7 +330,7 @@
                         vitals: [
                             {
                                 id: 'vit-3',
-                                date: 'Hoy, 07:45',
+                                date: today() + ', 07:45',
                                 bp: '118/72',
                                 glucose: '96',
                                 temp: '36.4',
@@ -324,7 +355,7 @@
                         vitals: [
                             {
                                 id: 'vit-4',
-                                date: 'Hoy, 08:25',
+                                date: today() + ', 08:25',
                                 bp: '124/76',
                                 glucose: '98',
                                 temp: '36.5',
@@ -413,7 +444,7 @@
                         author: 'Enf. Laura Méndez',
                         roleLabel: 'Enfermería',
                         shift: 'Matutino',
-                        timestamp: 'Hoy, 08:20'
+                        timestamp: today() + ', 08:20'
                     },
                     {
                         id: 'log-2',
@@ -423,7 +454,7 @@
                         author: 'Enf. Sofía Torres',
                         roleLabel: 'Enfermería',
                         shift: 'Nocturno',
-                        timestamp: 'Hoy, 06:45'
+                        timestamp: today() + ', 06:45'
                     },
                     {
                         id: 'log-3',
@@ -433,7 +464,7 @@
                         author: 'Enf. Laura Méndez',
                         roleLabel: 'Enfermería',
                         shift: 'Matutino',
-                        timestamp: 'Hoy, 08:18'
+                        timestamp: today() + ', 08:18'
                     }
                 ]
             };
@@ -466,7 +497,7 @@
             } catch (err) {
                 console.warn('No se pudo leer localStorage:', err);
             }
-            return getInitialData();
+            return Object.assign(getInitialData(), { day: today() });
         }
 
         function saveData() {
@@ -836,7 +867,7 @@
         function renderDashboardView() {
             const user = activeUser || STAFF_USERS[1];
             const totalResidents = appData.residents.length;
-            const pendingMeds = appData.medications.filter(m => m.status === 'Pendiente');
+            const pendingMeds = appData.medications.filter(m => m.status === 'Pendiente' && !m.suspended).sort((a, b) => a.time.localeCompare(b.time));
             const givenMeds = appData.medications.filter(m => m.status === 'Administrado');
             const totalLogs = appData.logs.length;
 
@@ -845,23 +876,24 @@
                         <i data-lucide="check-circle-2" class="w-8 h-8 mx-auto mb-2 text-emerald-600"></i>
                         <p class="font-semibold text-sm">¡Excelente! No hay medicamentos pendientes.</p>
                    </div>`
-                : pendingMeds.slice(0, 5).map(m => {
+                : pendingMeds.map(m => {
                     const res = getResidentById(m.residentId);
                     return `
                         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">${escapeHtml(m.schedule)} · ${escapeHtml(m.time)}</span>
-                                    <span class="text-xs font-medium text-slate-500">${res ? escapeHtml(res.room) : ''}</span>
+                                    <span class="text-xs font-medium text-slate-500">${res ? escapeHtml(res.room) : ''}</span>${lateTag(m)}
                                 </div>
                                 <h4 class="font-bold text-slate-800 text-sm sm:text-base mt-1">${escapeHtml(m.name)} <span class="font-normal text-slate-500 text-xs">(${escapeHtml(m.dose)})</span></h4>
                                 <p class="text-xs text-slate-600 mt-0.5">${res ? escapeHtml(res.name) : 'Residente'}</p>
+                                ${allergyTag(res)}
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" onclick="updateMedStatus('${m.id}', 'Administrado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
                                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Administrado
                                 </button>
-                                <button type="button" onclick="updateMedStatus('${m.id}', 'Rechazado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <button type="button" onclick="askReason('${m.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                                     <i data-lucide="x" class="w-3.5 h-3.5"></i> Rechazado
                                 </button>
                             </div>
@@ -875,7 +907,7 @@
                     <div class="bg-gradient-to-r from-sage-700 to-sage-600 rounded-3xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <p class="text-sage-100 text-xs sm:text-sm font-medium">Turno ${user.shift} · ${getFormattedDate()}</p>
-                            <h2 class="text-2xl sm:text-3xl font-bold mt-1">¡Buen día, ${escapeHtml(user.shortName)}!</h2>
+                            <h2 class="text-2xl sm:text-3xl font-bold mt-1">¡${new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${escapeHtml(user.shortName)}!</h2>
                             <p class="text-sage-100/90 text-sm mt-1">
                                 ${isAdmin() ? 'Acceso completo de Dirección / Médico.' : 'Perfil de Enfermería · Registro rápido de cuidados.'}
                             </p>
@@ -1072,6 +1104,7 @@
                         <span class="font-semibold text-slate-600">${escapeHtml(v.date)}</span>
                         <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-medium">${escapeHtml(v.mood)}</span>
                     </div>
+                    ${vitalAlerts(v) ? `<p class="text-xs font-bold text-rose-700">⚠ Fuera de rango: ${vitalAlerts(v)}</p>` : ''}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                         <div class="bg-white rounded-xl p-2 border border-slate-100">
                             <p class="text-[10px] text-slate-400">Presión</p>
@@ -1144,19 +1177,19 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-600 mb-1">Presión *</label>
-                                <input required name="bp" placeholder="120/80" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                                <input required name="bp" pattern="\d{2,3}/\d{2,3}" title="Formato 120/80" placeholder="120/80" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-600 mb-1">Glucosa *</label>
-                                <input required name="glucose" placeholder="105" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                                <input required type="number" min="20" max="600" step="1" name="glucose" placeholder="105" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-600 mb-1">Temp. °C *</label>
-                                <input required name="temp" placeholder="36.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                                <input required type="number" min="30" max="43" step="0.1" name="temp" placeholder="36.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
                             </div>
                             <div>
                                 <label class="block text-[11px] font-medium text-slate-600 mb-1">Oxígeno % *</label>
-                                <input required name="oxygen" placeholder="97" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                                <input required type="number" min="50" max="100" step="1" name="oxygen" placeholder="97" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1202,7 +1235,7 @@
             if (!Array.isArray(r.vitals)) r.vitals = [];
             r.vitals.unshift({
                 id: 'vit-' + Date.now(),
-                date: `Hoy, ${getCurrentTimeStr()}`,
+                date: `${today()}, ${getCurrentTimeStr()}`,
                 bp: String(fd.get('bp') || '').trim(),
                 glucose: String(fd.get('glucose') || '').trim(),
                 temp: String(fd.get('temp') || '').trim(),
@@ -1212,7 +1245,8 @@
                 recordedBy: getUserSignature()
             });
             saveData();
-            showToast(`Signos guardados por ${activeUser ? activeUser.shortName : 'Enfermería'}`);
+            const alerta = vitalAlerts(r.vitals[0]);
+            showToast(alerta ? `Guardado. Fuera de rango: ${alerta}` : 'Signos guardados');
             openResidentModal(residentId);
             renderApp();
         }
@@ -1310,9 +1344,36 @@
             renderApp();
         }
 
-        function updateMedStatus(medId, newStatus) {
+        function askReason(medId) {
+            openModal(`<form class="p-6 space-y-3" onsubmit="event.preventDefault(); const t = this.reason.value.trim(); if (t) { closeModal(); updateMedStatus('${medId}', 'Rechazado', t); }">
+                <h3 class="text-lg font-bold text-slate-800">¿Por qué se rechazó la toma?</h3>
+                <input required name="reason" placeholder="Ej. Náusea, no quiso tomarlo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white">Registrar rechazo</button>
+                </div>
+            </form>`);
+        }
+
+        function suspendMed(medId) {
+            const med = appData.medications.find(m => m.id === medId);
+            if (!med || !isAdmin()) return;
+            med.suspended = !med.suspended;
+            addAudit(medId, med.suspended ? 'Suspendido' : 'Reactivado');
+            saveData();
+            renderApp();
+        }
+
+        function addAudit(medId, action, reason) {
+            (appData.audit = appData.audit || []).unshift({ medId, action, reason, at: `${today()}, ${getCurrentTimeStr()}`, by: getUserSignature() });
+        }
+
+        function updateMedStatus(medId, newStatus, reason) {
+            if (rollDay()) { renderApp(); showToast('Cambió el día: revisa las tomas'); return; }
             const med = appData.medications.find(m => m.id === medId);
             if (!med) return;
+            addAudit(medId, newStatus === 'Pendiente' ? 'Deshecho' : newStatus, reason);
+            med.reason = reason || null;
             med.status = newStatus;
             if (newStatus === 'Pendiente') {
                 med.administeredAt = null;
@@ -1373,10 +1434,14 @@
                             <div class="space-y-1.5 min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${escapeHtml(m.status)}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(m.schedule)} · ${escapeHtml(m.time)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(m.schedule)} · ${escapeHtml(m.time)}</span>${lateTag(m)}
                                 </div>
                                 <h3 class="font-bold text-slate-800 text-base">${escapeHtml(m.name)} <span class="text-sm font-normal text-slate-500">— ${escapeHtml(m.dose)}</span></h3>
                                 <p class="text-xs text-slate-600 font-medium">${res ? `${escapeHtml(res.name)} · ${escapeHtml(res.room)}` : 'Residente'}</p>
+                                ${allergyTag(res)}
+                                ${m.suspended ? '<p class="text-xs font-bold text-slate-500">Suspendido</p>' : ''}
+                                ${m.reason ? `<p class="text-xs text-rose-700">Motivo: ${escapeHtml(m.reason)}</p>` : ''}
+                                <details class="text-[11px] text-slate-500"><summary class="cursor-pointer">Historial</summary>${(appData.audit || []).filter(a => a.medId === m.id).map(a => `<p>${escapeHtml(a.at)} · ${escapeHtml(a.action)} · ${escapeHtml(a.by)}${a.reason ? ' · ' + escapeHtml(a.reason) : ''}</p>`).join('') || '<p>Sin movimientos.</p>'}</details>
                                 ${m.administeredBy ? `
                                     <p class="text-[11px] text-slate-500 flex items-center gap-1 pt-0.5">
                                         <i data-lucide="user-check" class="w-3.5 h-3.5 text-sage-600"></i>
@@ -1385,13 +1450,14 @@
                                 ` : ''}
                             </div>
                             <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                ${m.status !== 'Administrado' ? `
+                                ${isAdmin() ? `<button type="button" onclick="suspendMed('${m.id}')" class="px-3 py-2.5 text-xs text-slate-500 underline">${m.suspended ? 'Reactivar' : 'Suspender'}</button>` : ''}
+                                ${m.status !== 'Administrado' && !m.suspended ? `
                                     <button type="button" onclick="updateMedStatus('${m.id}', 'Administrado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
                                         <i data-lucide="check" class="w-3.5 h-3.5"></i> Administrado
                                     </button>
                                 ` : ''}
-                                ${m.status !== 'Rechazado' ? `
-                                    <button type="button" onclick="updateMedStatus('${m.id}', 'Rechazado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                ${m.status !== 'Rechazado' && !m.suspended ? `
+                                    <button type="button" onclick="askReason('${m.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                                         <i data-lucide="x" class="w-3.5 h-3.5"></i> Rechazado
                                     </button>
                                 ` : ''}
@@ -1525,7 +1591,7 @@
                 author: user.name,
                 roleLabel: user.roleLabel,
                 shift: user.shift,
-                timestamp: `Hoy, ${getCurrentTimeStr()}`
+                timestamp: `${today()}, ${getCurrentTimeStr()}`
             });
             saveData();
             showToast('Nota publicada y firmada en bitácora');
@@ -1673,6 +1739,7 @@
 
         function confirmResetData() {
             appData = getInitialData();
+            appData.day = today();
             saveData();
             closeModal();
             renderApp();
@@ -1682,7 +1749,20 @@
         // ==========================================================
         // 10. INICIALIZACIÓN
         // ==========================================================
+        // Bloqueo automático tras 3 minutos sin actividad
+        let idleTimer = null;
+        function resetIdle() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (document.getElementById('lock-screen').classList.contains('hidden')) { closeModal(); activeUser = null; openLockScreen(); }
+            }, 180000);
+        }
+        ['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, resetIdle, true));
+        setInterval(() => { if (rollDay()) renderApp(); }, 60000);
+
         window.onload = function () {
+            rollDay();
+            resetIdle();
             renderApp();
             openLockScreen();
         };
