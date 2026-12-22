@@ -1,4 +1,66 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuidado Mayor - Gestión Geriátrica</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        sage: {
+                            50: '#f4f7f5',
+                            100: '#e3ece6',
+                            200: '#c7d9ce',
+                            300: '#a0beac',
+                            400: '#749d85',
+                            500: '#548167',
+                            600: '#406651',
+                            700: '#345242',
+                            800: '#2c4337',
+                            900: '#25382e'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@0.469.0"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f4f7f5;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        /* Scrollbars sutiles */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
         /* ==========================================================
@@ -51,7 +113,585 @@
     <!-- Contenedor exclusivo para impresión (Hoja de Contingencia) -->
     <div id="print-sheet" class="hidden"></div>
 
-<!-- ... existing code ... -->
+    <!-- ==========================================================
+         BARRA LATERAL (ESCRITORIO / TABLET)
+    =========================================================== -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white border-r border-slate-200 sticky top-0 h-screen z-20 shrink-0">
+        <div class="p-5 border-b border-slate-100 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sage-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-bold text-slate-800 text-lg leading-tight truncate">Cuidado Mayor</h1>
+                <p class="text-[11px] font-medium text-sage-600 truncate">Estación de Enfermería</p>
+            </div>
+        </div>
+
+        <nav id="desktop-nav" class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <!-- Generado por JS -->
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 space-y-3">
+            <!-- Tarjeta de usuario activo -->
+            <div id="sidebar-active-user" class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2.5">
+                <!-- Generado por JS -->
+            </div>
+
+            <div class="bg-sage-50 rounded-xl p-3 border border-sage-100 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-semibold text-sage-800 flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span id="sidebar-shift-label">Turno Matutino</span>
+                    </p>
+                    <p class="text-[11px] text-sage-600 mt-0.5" id="sidebar-date-label">--/--/----</p>
+                </div>
+            </div>
+
+            <button onclick="openResetModal()" class="w-full py-1.5 text-xs font-medium text-slate-400 hover:text-slate-600 flex items-center justify-center gap-1.5 transition rounded-lg hover:bg-slate-50">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restaurar datos de ejemplo
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==========================================================
+         CABECERA MÓVIL
+    =========================================================== -->
+    <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-bold text-slate-800 text-base leading-tight truncate">Cuidado Mayor</h1>
+                <p class="text-[11px] text-sage-700 font-medium truncate" id="mobile-user-label">Estación</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openLockScreen()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sage-50 border border-sage-200 text-sage-800 text-xs font-semibold hover:bg-sage-100 active:scale-95 transition">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span>Cambiar / Bloquear</span>
+            </button>
+            <button onclick="openResetModal()" title="Restaurar datos de ejemplo" class="p-2 text-slate-400 hover:text-slate-600 rounded-lg">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==========================================================
+         CONTENIDO PRINCIPAL
+    =========================================================== -->
+    <main class="flex-1 min-w-0 pb-24 md:pb-8">
+        <div id="main-content" class="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+            <!-- Renderizado dinámicamente -->
+        </div>
+    </main>
+
+    <!-- ==========================================================
+         MENÚ INFERIOR MÓVIL
+    =========================================================== -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+        <!-- Generado por JS -->
+    </nav>
+
+    <!-- ==========================================================
+         MODAL GENÉRICO
+    =========================================================== -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto" onclick="handleOverlayClick(event)">
+        <div id="modal-card" class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto fade-in">
+            <!-- Contenido del modal -->
+        </div>
+    </div>
+
+    <!-- ==========================================================
+         NOTIFICACIÓN TOAST
+    =========================================================== -->
+    <div id="toast" class="hidden fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2.5 fade-in max-w-sm">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">Acción realizada</span>
+    </div>
+
+    <script>
+        // ==========================================================
+        // 1. CONFIGURACIÓN Y DATOS INICIALES
+        // ==========================================================
+        const STORAGE_KEY = 'cuidado_mayor_app_v4';
+
+        const STAFF_USERS = [
+            {
+                id: 'usr-carmen',
+                name: 'Dra. Carmen Ruiz',
+                shortName: 'Dra. Carmen',
+                initials: 'CR',
+                role: 'admin',
+                roleLabel: 'Dirección / Médico',
+                shift: 'Matutino',
+                pin: '1234',
+                avatarClass: 'bg-sky-100 text-sky-700'
+            },
+            {
+                id: 'usr-laura',
+                name: 'Enf. Laura Méndez',
+                shortName: 'Enf. Laura',
+                initials: 'LM',
+                role: 'enfermeria',
+                roleLabel: 'Enfermería',
+                shift: 'Matutino',
+                pin: '1111',
+                avatarClass: 'bg-sage-100 text-sage-700'
+            },
+            {
+                id: 'usr-carlos',
+                name: 'Enf. Carlos Vega',
+                shortName: 'Enf. Carlos',
+                initials: 'CV',
+                role: 'enfermeria',
+                roleLabel: 'Enfermería',
+                shift: 'Vespertino',
+                pin: '2222',
+                avatarClass: 'bg-emerald-100 text-emerald-700'
+            },
+            {
+                id: 'usr-sofia',
+                name: 'Enf. Sofía Torres',
+                shortName: 'Enf. Sofía',
+                initials: 'ST',
+                role: 'enfermeria',
+                roleLabel: 'Enfermería',
+                shift: 'Nocturno',
+                pin: '3333',
+                avatarClass: 'bg-violet-100 text-violet-700'
+            }
+        ];
+
+        const NAV_ITEMS = [
+            { id: 'dashboard', label: 'Resumen', icon: 'layout-dashboard' },
+            { id: 'residents', label: 'Residentes', icon: 'users' },
+            { id: 'meds', label: 'Medicamentos', icon: 'pill' },
+            { id: 'logs', label: 'Bitácora', icon: 'clipboard-list' }
+        ];
+
+        function today() { return new Date().toLocaleDateString('es-MX'); }
+
+        // Cada día las tomas vuelven a pendiente; lo anterior queda en appData.audit
+        function rollDay() {
+            if (appData.day === today()) return false;
+            appData.medications.forEach(m => Object.assign(m, { status: 'Pendiente', administeredAt: null, administeredBy: null, reason: null }));
+            appData.day = today();
+            saveData();
+            return true;
+        }
+
+        function allergyTag(res) {
+            if (!res || !res.allergies || res.allergies.toLowerCase() === 'ninguna conocida') return '';
+            return `<p class="text-xs font-bold text-rose-700 mt-1">⚠ Alergias: ${escapeHtml(res.allergies)}</p>`;
+        }
+
+        function lateTag(m) {
+            return m.status === 'Pendiente' && m.time < getCurrentTimeStr() ? '<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-semibold">Atrasada</span>' : '';
+        }
+
+        // Rangos ilustrativos: deben validarlos con el médico responsable
+        function vitalAlerts(v) {
+            const [sis, dia] = String(v.bp).split('/').map(Number);
+            const a = [];
+            if (sis > 140 || sis < 90 || dia > 90 || dia < 60) a.push('presión');
+            if (+v.glucose > 180 || +v.glucose < 70) a.push('glucosa');
+            if (+v.temp >= 37.8 || +v.temp < 35.5) a.push('temperatura');
+            if (+v.oxygen < 92) a.push('oxígeno');
+            return a.join(', ');
+        }
+
+        function getInitialData() {
+            return {
+                residents: [
+                    {
+                        id: 'res-1',
+                        name: 'Doña María Elena Torres',
+                        age: 82,
+                        room: 'Hab. 101',
+                        allergies: 'Penicilina, Mariscos',
+                        conditions: 'Hipertensión arterial, Artritis leve',
+                        mobility: 'Usa andadera',
+                        emergencyContact: 'Carlos Torres (Hijo)',
+                        emergencyPhone: '5512345678',
+                        avatarClass: 'bg-rose-100 text-rose-700',
+                        vitals: [
+                            {
+                                id: 'vit-1',
+                                date: today() + ', 08:00',
+                                bp: '128/78',
+                                glucose: '104',
+                                temp: '36.5',
+                                oxygen: '97',
+                                food: 'Comió todo (100%)',
+                                mood: 'Tranquila',
+                                recordedBy: 'Enf. Laura Méndez (Turno Matutino)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'res-2',
+                        name: 'Don José Luis Ramírez',
+                        age: 79,
+                        room: 'Hab. 104',
+                        allergies: 'Ninguna conocida',
+                        conditions: 'Diabetes Tipo 2, Glaucoma',
+                        mobility: 'Independiente con bastón',
+                        emergencyContact: 'Ana Ramírez (Hija)',
+                        emergencyPhone: '5598765432',
+                        avatarClass: 'bg-sky-100 text-sky-700',
+                        vitals: [
+                            {
+                                id: 'vit-2',
+                                date: today() + ', 08:15',
+                                bp: '132/82',
+                                glucose: '142',
+                                temp: '36.6',
+                                oxygen: '96',
+                                food: 'Comió parcial (70%)',
+                                mood: 'Animado',
+                                recordedBy: 'Enf. Laura Méndez (Turno Matutino)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'res-3',
+                        name: 'Doña Carmen Delgado',
+                        age: 88,
+                        room: 'Hab. 106',
+                        allergies: 'Sulfas, Polvo fuerte',
+                        conditions: 'Deterioro cognitivo leve, Osteoporosis',
+                        mobility: 'Silla de ruedas',
+                        emergencyContact: 'Sofía Vega (Sobrina)',
+                        emergencyPhone: '5545678910',
+                        avatarClass: 'bg-amber-100 text-amber-700',
+                        vitals: [
+                            {
+                                id: 'vit-3',
+                                date: today() + ', 07:45',
+                                bp: '118/72',
+                                glucose: '96',
+                                temp: '36.4',
+                                oxygen: '95',
+                                food: 'Comió parcial (50%)',
+                                mood: 'Somnolienta',
+                                recordedBy: 'Enf. Sofía Torres (Turno Nocturno)'
+                            }
+                        ]
+                    },
+                    {
+                        id: 'res-4',
+                        name: 'Don Roberto Mendoza',
+                        age: 84,
+                        room: 'Hab. 108',
+                        allergies: 'AINEs (Ibuprofeno)',
+                        conditions: 'EPOC leve, Insuficiencia venosa',
+                        mobility: 'Usa bastón',
+                        emergencyContact: 'Lucía Mendoza (Hija)',
+                        emergencyPhone: '5523456789',
+                        avatarClass: 'bg-emerald-100 text-emerald-700',
+                        vitals: [
+                            {
+                                id: 'vit-4',
+                                date: today() + ', 08:25',
+                                bp: '124/76',
+                                glucose: '98',
+                                temp: '36.5',
+                                oxygen: '94',
+                                food: 'Comió todo (100%)',
+                                mood: 'Tranquilo',
+                                recordedBy: 'Enf. Laura Méndez (Turno Matutino)'
+                            }
+                        ]
+                    }
+                ],
+                medications: [
+                    {
+                        id: 'med-1',
+                        residentId: 'res-1',
+                        name: 'Losartán',
+                        dose: '50 mg · 1 tableta',
+                        schedule: 'Mañana',
+                        time: '08:00',
+                        status: 'Administrado',
+                        administeredAt: '08:05',
+                        administeredBy: 'Enf. Laura Méndez (Turno Matutino)'
+                    },
+                    {
+                        id: 'med-2',
+                        residentId: 'res-1',
+                        name: 'Paracetamol',
+                        dose: '500 mg · 1 tableta',
+                        schedule: 'Tarde',
+                        time: '14:00',
+                        status: 'Pendiente',
+                        administeredAt: null,
+                        administeredBy: null
+                    },
+                    {
+                        id: 'med-3',
+                        residentId: 'res-2',
+                        name: 'Metformina',
+                        dose: '850 mg · 1 tableta',
+                        schedule: 'Mañana',
+                        time: '08:30',
+                        status: 'Pendiente',
+                        administeredAt: null,
+                        administeredBy: null
+                    },
+                    {
+                        id: 'med-4',
+                        residentId: 'res-2',
+                        name: 'Timolol gotas',
+                        dose: '1 gota en cada ojo',
+                        schedule: 'Noche',
+                        time: '21:00',
+                        status: 'Pendiente',
+                        administeredAt: null,
+                        administeredBy: null
+                    },
+                    {
+                        id: 'med-5',
+                        residentId: 'res-3',
+                        name: 'Calcio + Vitamina D',
+                        dose: '600 mg · 1 tableta',
+                        schedule: 'Tarde',
+                        time: '13:30',
+                        status: 'Pendiente',
+                        administeredAt: null,
+                        administeredBy: null
+                    },
+                    {
+                        id: 'med-6',
+                        residentId: 'res-4',
+                        name: 'Salbutamol inhalador',
+                        dose: '2 disparos',
+                        schedule: 'Mañana',
+                        time: '09:00',
+                        status: 'Pendiente',
+                        administeredAt: null,
+                        administeredBy: null
+                    }
+                ],
+                logs: [
+                    {
+                        id: 'log-1',
+                        category: 'Observación',
+                        residentName: 'Doña María Elena Torres',
+                        text: 'Despertó de buen ánimo y desayunó completo. Caminó por el pasillo con andadera sin molestia.',
+                        author: 'Enf. Laura Méndez',
+                        roleLabel: 'Enfermería',
+                        shift: 'Matutino',
+                        timestamp: today() + ', 08:20'
+                    },
+                    {
+                        id: 'log-2',
+                        category: 'Insumos bajos',
+                        residentName: 'Doña Carmen Delgado',
+                        text: 'Quedan solo 4 pañales talla M en su habitación. Favor de solicitar reposición a la familia.',
+                        author: 'Enf. Sofía Torres',
+                        roleLabel: 'Enfermería',
+                        shift: 'Nocturno',
+                        timestamp: today() + ', 06:45'
+                    },
+                    {
+                        id: 'log-3',
+                        category: 'Incidente',
+                        residentName: 'Don José Luis Ramírez',
+                        text: 'Glucosa capilar ligeramente elevada (142 mg/dL) antes del desayuno. Se notificó a la Dra. Carmen Ruiz.',
+                        author: 'Enf. Laura Méndez',
+                        roleLabel: 'Enfermería',
+                        shift: 'Matutino',
+                        timestamp: today() + ', 08:18'
+                    }
+                ],
+                audit: []
+            };
+        }
+
+        // ==========================================================
+        // 2. ESTADO GLOBAL Y UTILIDADES
+        // ==========================================================
+        let appData = loadData();
+        let activeUser = null;
+        let pendingUserId = null;
+        let pinBuffer = '';
+        let pinError = false;
+        let currentTab = 'dashboard';
+        let residentSearch = '';
+        let medFilterSchedule = 'Todos';
+        let medFilterResident = 'Todos';
+        let logFilterCategory = 'Todas';
+        let toastTimer = null;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.residents) && Array.isArray(parsed.medications) && Array.isArray(parsed.logs)) {
+                        return parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('No se pudo leer localStorage:', err);
+            }
+            return Object.assign(getInitialData(), { day: today() });
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (err) {
+                console.warn('No se pudo guardar en localStorage:', err);
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getFormattedDate() {
+            try {
+                return new Date().toLocaleDateString('es-MX', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return new Date().toLocaleDateString();
+            }
+        }
+
+        function getCurrentTimeStr() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function isAdmin() {
+            return Boolean(activeUser && activeUser.role === 'admin');
+        }
+
+        function getUserSignature() {
+            if (!activeUser) return 'Personal en turno';
+            return `${activeUser.name} (Turno ${activeUser.shift})`;
+        }
+
+        function getResidentById(id) {
+            return appData.residents.find(r => r.id === id) || null;
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = message;
+            toast.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+            refreshIcons();
+        }
+
+        // ==========================================================
+        // 3. PANTALLA DE BLOQUEO Y PIN DE 4 DÍGITOS
+        // ==========================================================
+        function openLockScreen() {
+            pendingUserId = null;
+            pinBuffer = '';
+            pinError = false;
+            const lock = document.getElementById('lock-screen');
+            if (lock) lock.classList.remove('hidden');
+            renderLockScreen();
+        }
+
+        function closeLockScreen() {
+            const lock = document.getElementById('lock-screen');
+            if (lock) lock.classList.add('hidden');
+        }
+
+        function selectProfileForPin(userId) {
+            pendingUserId = userId;
+            pinBuffer = '';
+            pinError = false;
+            renderLockScreen();
+        }
+
+        function backToProfileGrid() {
+            pendingUserId = null;
+            pinBuffer = '';
+            pinError = false;
+            renderLockScreen();
+        }
+
+        function pressPinDigit(digit) {
+            if (pinBuffer.length >= 4) return;
+            pinError = false;
+            pinBuffer += digit;
+            renderLockScreen();
+            if (pinBuffer.length === 4) {
+                setTimeout(validatePin, 120);
+            }
+        }
+
+        function deletePinDigit() {
+            pinError = false;
+            pinBuffer = pinBuffer.slice(0, -1);
+            renderLockScreen();
+        }
+
+        function clearPin() {
+            pinError = false;
+            pinBuffer = '';
+            renderLockScreen();
+        }
+
+        function validatePin() {
+            const user = STAFF_USERS.find(u => u.id === pendingUserId);
+            if (!user) return;
+            if (pinBuffer === user.pin) {
+                activeUser = user;
+                closeLockScreen();
+                renderApp();
+                showToast(`Sesión iniciada: ${user.name}`);
+            } else {
+                pinError = true;
+                pinBuffer = '';
+                renderLockScreen();
+                const card = document.getElementById('pin-card');
+                if (card) {
+                    card.classList.remove('shake');
+                    void card.offsetWidth;
+                    card.classList.add('shake');
+                }
+            }
+        }
+
+        function renderLockScreen() {
+            const container = document.getElementById('lock-screen-inner');
+            if (!container) return;
+
+            if (!pendingUserId) {
+                const cardsHtml = STAFF_USERS.map(u => {
+                    const badge = u.role === 'admin'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] sm:text-xs font-semibold border border-sky-100"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${u.roleLabel}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 text-[11px] sm:text-xs font-semibold border border-sage-200"><i data-lucide="stethoscope" class="w-3.5 h-3.5"></i> ${u.roleLabel} · ${u.shift}</span>`;
+
                     return `
                         <button type="button" onclick="selectProfileForPin('${u.id}')" class="bg-white hover:bg-sage-50/50 rounded-3xl p-4 sm:p-6 border-2 border-slate-200/80 hover:border-sage-400 shadow-sm hover:shadow-md active:scale-[0.98] transition flex flex-col items-center text-center gap-2.5 sm:gap-3.5 group">
                             <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl ${u.avatarClass} font-bold text-xl sm:text-2xl flex items-center justify-center shadow-inner group-hover:scale-105 transition">
@@ -81,7 +721,148 @@
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                             ${cardsHtml}
                         </div>
-<!-- ... existing code ... -->
+
+                        <div class="bg-white/90 border border-slate-200 rounded-2xl p-3.5 text-center max-w-2xl mx-auto">
+                            <p class="text-xs text-slate-500 leading-relaxed">
+                                <span class="font-semibold text-slate-700">PINs de prueba:</span>
+                                Dra. Carmen Ruiz <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">1234</code> ·
+                                Laura <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">1111</code> ·
+                                Carlos <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">2222</code> ·
+                                Sofía <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-700">3333</code>
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const user = STAFF_USERS.find(u => u.id === pendingUserId);
+                if (!user) return;
+
+                const dotsHtml = [0, 1, 2, 3].map(i => {
+                    const filled = i < pinBuffer.length;
+                    const cls = pinError
+                        ? 'border-rose-500 bg-rose-100'
+                        : filled
+                            ? 'border-sage-600 bg-sage-600 scale-110'
+                            : 'border-slate-300 bg-white';
+                    return `<div class="w-4 h-4 rounded-full border-2 transition ${cls}"></div>`;
+                }).join('');
+
+                const digitsHtml = ['1','2','3','4','5','6','7','8','9'].map(d => `
+                    <button type="button" onclick="pressPinDigit('${d}')" class="h-16 rounded-2xl bg-slate-50 hover:bg-sage-50 active:bg-sage-100 border border-slate-200 text-2xl font-bold text-slate-800 transition shadow-sm">
+                        ${d}
+                    </button>
+                `).join('');
+
+                container.innerHTML = `
+                    <div id="pin-card" class="max-w-sm mx-auto bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-xl space-y-5 fade-in">
+                        <button type="button" onclick="backToProfileGrid()" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-sage-700 transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i> Cambiar de perfil
+                        </button>
+
+                        <div class="text-center space-y-2">
+                            <div class="w-16 h-16 rounded-2xl ${user.avatarClass} font-bold text-2xl flex items-center justify-center mx-auto">
+                                ${user.initials}
+                            </div>
+                            <h2 class="text-xl font-bold text-slate-800">${escapeHtml(user.name)}</h2>
+                            <p class="text-xs font-medium text-slate-500">${user.roleLabel} · Turno ${user.shift}</p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-center gap-4 py-2">
+                                ${dotsHtml}
+                            </div>
+                            <p class="text-center text-xs font-medium ${pinError ? 'text-rose-600' : 'text-slate-400'}">
+                                ${pinError ? 'PIN incorrecto, intenta de nuevo' : 'Ingresa tu PIN de 4 dígitos'}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3">
+                            ${digitsHtml}
+                            <button type="button" onclick="clearPin()" class="h-16 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition">
+                                Limpiar
+                            </button>
+                            <button type="button" onclick="pressPinDigit('0')" class="h-16 rounded-2xl bg-slate-50 hover:bg-sage-50 active:bg-sage-100 border border-slate-200 text-2xl font-bold text-slate-800 transition shadow-sm">
+                                0
+                            </button>
+                            <button type="button" onclick="deletePinDigit()" aria-label="Borrar dígito" class="h-16 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                                <i data-lucide="delete" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+
+                        <p class="text-center text-[11px] text-slate-400">
+                            PIN de prueba para ${escapeHtml(user.shortName)}: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-slate-600">${user.pin}</code>
+                        </p>
+                    </div>
+                `;
+            }
+
+            refreshIcons();
+        }
+
+        // Soporte de teclado físico para el PIN cuando la pantalla de bloqueo está abierta
+        document.addEventListener('keydown', (e) => {
+            const lock = document.getElementById('lock-screen');
+            if (!lock || lock.classList.contains('hidden') || !pendingUserId) return;
+            if (e.key >= '0' && e.key <= '9') {
+                pressPinDigit(e.key);
+            } else if (e.key === 'Backspace') {
+                deletePinDigit();
+            } else if (e.key === 'Escape') {
+                backToProfileGrid();
+            }
+        });
+
+        // ==========================================================
+        // 4. NAVEGACIÓN Y RENDER PRINCIPAL
+        // ==========================================================
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderApp() {
+            renderNav();
+            const main = document.getElementById('main-content');
+            if (!main) return;
+
+            if (currentTab === 'dashboard') {
+                main.innerHTML = renderDashboardView();
+            } else if (currentTab === 'residents') {
+                main.innerHTML = renderResidentsView();
+            } else if (currentTab === 'meds') {
+                main.innerHTML = renderMedsView();
+            } else if (currentTab === 'logs') {
+                main.innerHTML = renderLogsView();
+            }
+            refreshIcons();
+        }
+
+        function renderNav() {
+            const desktopNav = document.getElementById('desktop-nav');
+            const mobileNav = document.getElementById('mobile-nav');
+            const sidebarUser = document.getElementById('sidebar-active-user');
+            const shiftLabel = document.getElementById('sidebar-shift-label');
+            const dateLabel = document.getElementById('sidebar-date-label');
+            const mobileUserLabel = document.getElementById('mobile-user-label');
+
+            const user = activeUser || STAFF_USERS[1];
+
+            if (shiftLabel) shiftLabel.textContent = `Turno ${user.shift}`;
+            if (dateLabel) dateLabel.textContent = getFormattedDate();
+            if (mobileUserLabel) mobileUserLabel.textContent = `${user.shortName} · ${user.shift}`;
+
+            if (sidebarUser) {
+                sidebarUser.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl ${user.avatarClass} font-bold text-sm flex items-center justify-center shrink-0">
+                            ${user.initials}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(user.name)}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${escapeHtml(user.roleLabel)}</p>
+                        </div>
+                    </div>
                     <button type="button" onclick="openLockScreen()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-sage-50 border border-slate-200 text-xs font-semibold text-slate-700 hover:text-sage-800 flex items-center justify-center gap-1.5 transition">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i> Cambiar / Bloquear
                     </button>
@@ -91,7 +872,88 @@
                 `;
             }
 
-<!-- ... existing code ... -->
+            if (desktopNav) {
+                desktopNav.innerHTML = NAV_ITEMS.map(item => {
+                    const active = currentTab === item.id;
+                    return `
+                        <button type="button" onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${
+                            active
+                                ? 'bg-sage-600 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-sage-50 hover:text-sage-800'
+                        }">
+                            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                            <span>${item.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (mobileNav) {
+                mobileNav.innerHTML = NAV_ITEMS.map(item => {
+                    const active = currentTab === item.id;
+                    return `
+                        <button type="button" onclick="switchTab('${item.id}')" class="flex-1 flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-semibold transition ${
+                            active ? 'text-sage-700 bg-sage-50' : 'text-slate-500'
+                        }">
+                            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                            <span>${item.label}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==========================================================
+        // 5. VISTA: RESUMEN (PANEL PRINCIPAL)
+        // ==========================================================
+        function renderDashboardView() {
+            const user = activeUser || STAFF_USERS[1];
+            const totalResidents = appData.residents.length;
+            const pendingMeds = appData.medications.filter(m => m.status === 'Pendiente' && !m.suspended).sort((a, b) => a.time.localeCompare(b.time));
+            const givenMeds = appData.medications.filter(m => m.status === 'Administrado');
+            const totalLogs = appData.logs.length;
+
+            const pendingCards = pendingMeds.length === 0
+                ? `<div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-6 text-center text-emerald-800">
+                        <i data-lucide="check-circle-2" class="w-8 h-8 mx-auto mb-2 text-emerald-600"></i>
+                        <p class="font-semibold text-sm">¡Excelente! No hay medicamentos pendientes.</p>
+                   </div>`
+                : pendingMeds.map(m => {
+                    const res = getResidentById(m.residentId);
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">${escapeHtml(m.schedule)} · ${escapeHtml(m.time)}</span>
+                                    <span class="text-xs font-medium text-slate-500">${res ? escapeHtml(res.room) : ''}</span>${lateTag(m)}
+                                </div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base mt-1">${escapeHtml(m.name)} <span class="font-normal text-slate-500 text-xs">(${escapeHtml(m.dose)})</span></h4>
+                                <p class="text-xs text-slate-600 mt-0.5">${res ? escapeHtml(res.name) : 'Residente'}</p>
+                                ${allergyTag(res)}
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="updateMedStatus('${m.id}', 'Administrado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i> Administrado
+                                </button>
+                                <button type="button" onclick="askReason('${m.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i> Rechazado
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div class="space-y-6 fade-in">
+                    <!-- Banner de bienvenida -->
+                    <div class="bg-gradient-to-r from-sage-700 to-sage-600 rounded-3xl p-6 text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sage-100 text-xs sm:text-sm font-medium">Turno ${user.shift} · ${getFormattedDate()}</p>
+                            <h2 class="text-2xl sm:text-3xl font-bold mt-1">¡${new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${escapeHtml(user.shortName)}!</h2>
+                            <p class="text-sage-100/90 text-sm mt-1">
+                                ${isAdmin() ? 'Acceso completo de Dirección / Médico.' : 'Perfil de Enfermería · Registro rápido de cuidados.'}
+                            </p>
+                        </div>
                         <div class="flex flex-wrap gap-2 shrink-0">
                             <button type="button" onclick="printContingencySheet()" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 border border-white/20 rounded-xl text-sm font-medium flex items-center gap-2 transition">
                                 <i data-lucide="printer" class="w-4 h-4"></i> Hoja del Día (PDF)
@@ -105,7 +967,821 @@
                         </div>
                     </div>
 
-<!-- ... existing code ... -->
+                    <!-- Indicadores KPI -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-slate-500">Residentes</span>
+                                <span class="w-8 h-8 rounded-xl bg-sage-50 text-sage-700 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-800">${totalResidents}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Activos en centro</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-slate-500">Med. pendientes</span>
+                                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-amber-600">${pendingMeds.length}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Por administrar</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-slate-500">Administrados</span>
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600">${givenMeds.length}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Registrados hoy</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium text-slate-500">Notas del turno</span>
+                                <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
+                            </div>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-800">${totalLogs}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">En bitácora</p>
+                        </div>
+                    </div>
+
+                    <!-- Acciones rápidas de medicamentos -->
+                    <section class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800">Tomas pendientes de hoy</h3>
+                                <p class="text-xs text-slate-500">Marca rápidamente cada dosis aplicada o rechazada.</p>
+                            </div>
+                            <button type="button" onclick="switchTab('meds')" class="text-xs font-semibold text-sage-700 hover:text-sage-800 flex items-center gap-1">
+                                Ver todo el Kardex <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${pendingCards}
+                        </div>
+                    </section>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 6. VISTA: RESIDENTES (EXPEDIENTES)
+        // ==========================================================
+        function handleResidentSearch(val) {
+            residentSearch = val;
+            const list = document.getElementById('residents-grid');
+            if (list) {
+                list.innerHTML = buildResidentsCards();
+                refreshIcons();
+            }
+        }
+
+        function buildResidentsCards() {
+            const q = residentSearch.trim().toLowerCase();
+            const filtered = appData.residents.filter(r =>
+                r.name.toLowerCase().includes(q) || r.room.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                return `<div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">
+                            No se encontraron residentes que coincidan con "${escapeHtml(residentSearch)}".
+                        </div>`;
+            }
+
+            return filtered.map(r => {
+                const lastVital = r.vitals && r.vitals.length > 0 ? r.vitals[0] : null;
+                const hasAllergy = r.allergies && r.allergies.toLowerCase() !== 'ninguna conocida';
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-12 h-12 rounded-2xl ${r.avatarClass} font-bold text-base flex items-center justify-center shrink-0">
+                                    ${escapeHtml(r.name.split(' ').slice(0,2).map(w => w[0]).join(''))}
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold mb-1">${escapeHtml(r.room)} · ${r.age} años</span>
+                                    <h3 class="font-bold text-slate-800 text-base leading-snug">${escapeHtml(r.name)}</h3>
+                                </div>
+                            </div>
+
+                            ${hasAllergy ? `
+                                <div class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 text-xs font-medium flex items-center gap-1.5">
+                                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span class="truncate">Alergia: ${escapeHtml(r.allergies)}</span>
+                                </div>
+                            ` : `
+                                <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-medium flex items-center gap-1.5">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span>Sin alergias conocidas</span>
+                                </div>
+                            `}
+
+                            <p class="text-xs text-slate-600 line-clamp-2"><strong class="text-slate-700">Padecimientos:</strong> ${escapeHtml(r.conditions)}</p>
+
+                            ${lastVital ? `
+                                <div class="grid grid-cols-3 gap-1.5 bg-slate-50 p-2.5 rounded-xl text-center border border-slate-100">
+                                    <div>
+                                        <p class="text-[10px] text-slate-400">Presión</p>
+                                        <p class="text-xs font-bold text-slate-800">${escapeHtml(lastVital.bp)}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-400">Glucosa</p>
+                                        <p class="text-xs font-bold text-slate-800">${escapeHtml(lastVital.glucose)}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-[10px] text-slate-400">Oxígeno</p>
+                                        <p class="text-xs font-bold text-slate-800">${escapeHtml(lastVital.oxygen || '--')}%</p>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <button type="button" onclick="openResidentModal('${r.id}')" class="w-full py-2.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition border border-sage-200/70">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Ver ficha y registrar signos
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderResidentsView() {
+            const adminBtn = isAdmin()
+                ? `<button type="button" onclick="openNewResidentModal()" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Nuevo Residente
+                   </button>`
+                : `<div class="flex flex-col sm:items-end gap-1 shrink-0">
+                        <button type="button" disabled class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-sm font-semibold flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i data-lucide="lock" class="w-4 h-4"></i> Nuevo Residente
+                        </button>
+                        <span class="text-[11px] text-slate-400">Solo Dirección / Médico</span>
+                   </div>`;
+
+            return `
+                <div class="space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">Residentes</h2>
+                            <p class="text-sm text-slate-500">Expedientes clínicos, alergias, contacto familiar y signos vitales.</p>
+                        </div>
+                        ${adminBtn}
+                    </div>
+
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" value="${escapeHtml(residentSearch)}" oninput="handleResidentSearch(this.value)" placeholder="Buscar por nombre o número de cuarto..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-400 shadow-sm" />
+                    </div>
+
+                    <div id="residents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${buildResidentsCards()}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openResidentModal(residentId) {
+            const r = getResidentById(residentId);
+            if (!r) return;
+
+            const waPhone = (r.emergencyPhone || '').replace(/\D/g, '');
+            const waText = encodeURIComponent(`Hola, le escribimos de Cuidado Mayor respecto a ${r.name}.`);
+
+            const vitalsHistory = (r.vitals || []).map(v => `
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-600">${escapeHtml(v.date)}</span>
+                        <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 font-medium">${escapeHtml(v.mood)}</span>
+                    </div>
+                    ${vitalAlerts(v) ? `<p class="text-xs font-bold text-rose-700">⚠ Fuera de rango: ${vitalAlerts(v)}</p>` : ''}
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                        <div class="bg-white rounded-xl p-2 border border-slate-100">
+                            <p class="text-[10px] text-slate-400">Presión</p>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(v.bp)}</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2 border border-slate-100">
+                            <p class="text-[10px] text-slate-400">Glucosa</p>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(v.glucose)} mg/dL</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2 border border-slate-100">
+                            <p class="text-[10px] text-slate-400">Temp.</p>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(v.temp)} °C</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-2 border border-slate-100">
+                            <p class="text-[10px] text-slate-400">Oxígeno</p>
+                            <p class="text-xs font-bold text-slate-800">${escapeHtml(v.oxygen || '--')}%</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-500">
+                        <span><strong class="text-slate-600">Comida:</strong> ${escapeHtml(v.food)}</span>
+                        <span>Por: <strong class="text-slate-700">${escapeHtml(v.recordedBy || 'Enfermería')}</strong></span>
+                    </div>
+                </div>
+            `).join('');
+
+            openModal(`
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl ${r.avatarClass} font-bold text-lg flex items-center justify-center shrink-0">
+                                ${escapeHtml(r.name.split(' ').slice(0,2).map(w => w[0]).join(''))}
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-800 leading-tight">${escapeHtml(r.name)}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.room)} · ${r.age} años · ${escapeHtml(r.mobility)}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-3">
+                            <p class="font-semibold text-rose-800 mb-0.5">Alergias</p>
+                            <p class="text-rose-700">${escapeHtml(r.allergies || 'Ninguna conocida')}</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3">
+                            <p class="font-semibold text-slate-700 mb-0.5">Padecimientos</p>
+                            <p class="text-slate-600">${escapeHtml(r.conditions || 'Sin registrar')}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-xs">
+                            <p class="font-semibold text-emerald-900">Contacto de emergencia</p>
+                            <p class="text-emerald-800 mt-0.5">${escapeHtml(r.emergencyContact)} · ${escapeHtml(r.emergencyPhone)}</p>
+                        </div>
+                        <a href="https://wa.me/52${waPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 transition shadow-sm">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+                        </a>
+                    </div>
+
+                    <!-- Formulario de nuevos signos vitales -->
+                    <form onsubmit="submitNewVital(event, '${r.id}')" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                <i data-lucide="activity" class="w-4 h-4 text-sage-600"></i> Registrar signos vitales
+                            </h4>
+                            <span class="text-[11px] text-slate-400">Firma: ${escapeHtml(activeUser ? activeUser.shortName : '')}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Presión *</label>
+                                <input required name="bp" pattern="\\d{2,3}/\\d{2,3}" title="Formato 120/80" placeholder="120/80" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Glucosa *</label>
+                                <input required type="number" min="20" max="600" step="1" name="glucose" placeholder="105" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Temp. °C *</label>
+                                <input required type="number" min="30" max="43" step="0.1" name="temp" placeholder="36.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Oxígeno % *</label>
+                                <input required type="number" min="50" max="100" step="1" name="oxygen" placeholder="97" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Comida</label>
+                                <select name="food" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                    <option>Comió todo (100%)</option>
+                                    <option>Comió parcial (70%)</option>
+                                    <option>Comió poco (40%)</option>
+                                    <option>Rechazó comida</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-medium text-slate-600 mb-1">Estado de ánimo</label>
+                                <select name="mood" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                    <option>Tranquilo/a</option>
+                                    <option>Animado/a</option>
+                                    <option>Somnoliento/a</option>
+                                    <option>Agitado/a</option>
+                                    <option>Con molestia</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition shadow-sm">
+                            Guardar registro de signos
+                        </button>
+                    </form>
+
+                    <!-- Historial -->
+                    <div class="space-y-2.5">
+                        <h4 class="font-bold text-slate-800 text-sm">Historial reciente</h4>
+                        ${vitalsHistory || '<p class="text-xs text-slate-400">Sin registros previos.</p>'}
+                    </div>
+                </div>
+            `);
+        }
+
+        function submitNewVital(e, residentId) {
+            e.preventDefault();
+            const r = getResidentById(residentId);
+            if (!r) return;
+            const fd = new FormData(e.target);
+            if (!Array.isArray(r.vitals)) r.vitals = [];
+            r.vitals.unshift({
+                id: 'vit-' + Date.now(),
+                date: `${today()}, ${getCurrentTimeStr()}`,
+                bp: String(fd.get('bp') || '').trim(),
+                glucose: String(fd.get('glucose') || '').trim(),
+                temp: String(fd.get('temp') || '').trim(),
+                oxygen: String(fd.get('oxygen') || '').trim(),
+                food: String(fd.get('food') || ''),
+                mood: String(fd.get('mood') || ''),
+                recordedBy: getUserSignature()
+            });
+            saveData();
+            const alerta = vitalAlerts(r.vitals[0]);
+            showToast(alerta ? `Guardado. Fuera de rango: ${alerta}` : 'Signos guardados');
+            openResidentModal(residentId);
+            renderApp();
+        }
+
+        function openNewResidentModal() {
+            if (!isAdmin()) return;
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-800">Nuevo Residente</h3>
+                        <button type="button" onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="submitNewResident(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Nombre completo *</label>
+                            <input required name="name" placeholder="Ej. Don Alberto Sánchez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Edad *</label>
+                                <input required type="number" min="50" max="120" name="age" placeholder="80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Habitación *</label>
+                                <input required name="room" placeholder="Hab. 110" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Alergias</label>
+                                <input name="allergies" placeholder="Ninguna conocida" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Movilidad</label>
+                                <input name="mobility" placeholder="Independiente / Andadera" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Padecimientos</label>
+                            <input name="conditions" placeholder="Ej. Hipertensión, Diabetes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Contacto de emergencia *</label>
+                                <input required name="emergencyContact" placeholder="Nombre y parentesco" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+                                <input required name="emergencyPhone" placeholder="5512345678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage-600 hover:bg-sage-700 text-white shadow-sm">Guardar Residente</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function submitNewResident(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+            const fd = new FormData(e.target);
+            const colors = ['bg-rose-100 text-rose-700', 'bg-sky-100 text-sky-700', 'bg-amber-100 text-amber-700', 'bg-emerald-100 text-emerald-700', 'bg-violet-100 text-violet-700'];
+            appData.residents.push({
+                id: 'res-' + Date.now(),
+                name: String(fd.get('name') || '').trim(),
+                age: Number(fd.get('age')) || 75,
+                room: String(fd.get('room') || '').trim(),
+                allergies: String(fd.get('allergies') || 'Ninguna conocida').trim() || 'Ninguna conocida',
+                mobility: String(fd.get('mobility') || 'Independiente').trim() || 'Independiente',
+                conditions: String(fd.get('conditions') || 'Sin padecimientos registrados').trim() || 'Sin padecimientos registrados',
+                emergencyContact: String(fd.get('emergencyContact') || '').trim(),
+                emergencyPhone: String(fd.get('emergencyPhone') || '').trim(),
+                avatarClass: colors[appData.residents.length % colors.length],
+                vitals: []
+            });
+            saveData();
+            closeModal();
+            showToast('Residente agregado correctamente');
+            renderApp();
+        }
+
+        // ==========================================================
+        // 7. VISTA: MEDICAMENTOS (KARDEX)
+        // ==========================================================
+        function setMedFilterSchedule(sch) {
+            medFilterSchedule = sch;
+            renderApp();
+        }
+
+        function setMedFilterResident(resId) {
+            medFilterResident = resId;
+            renderApp();
+        }
+
+        function askReason(medId) {
+            openModal(`<form class="p-6 space-y-3" onsubmit="event.preventDefault(); const t = this.reason.value.trim(); if (t) { closeModal(); updateMedStatus('${medId}', 'Rechazado', t); }">
+                <h3 class="text-lg font-bold text-slate-800">¿Por qué se rechazó la toma?</h3>
+                <input required name="reason" placeholder="Ej. Náusea, no quiso tomarlo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 text-sm text-slate-600">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white">Registrar rechazo</button>
+                </div>
+            </form>`);
+        }
+
+        function suspendMed(medId) {
+            const med = appData.medications.find(m => m.id === medId);
+            if (!med || !isAdmin()) return;
+            med.suspended = !med.suspended;
+            addAudit(medId, med.suspended ? 'Suspendido' : 'Reactivado');
+            saveData();
+            renderApp();
+        }
+
+        function addAudit(medId, action, reason) {
+            (appData.audit = appData.audit || []).unshift({ medId, action, reason, at: `${today()}, ${getCurrentTimeStr()}`, by: getUserSignature() });
+        }
+
+        function updateMedStatus(medId, newStatus, reason) {
+            if (rollDay()) { renderApp(); showToast('Cambió el día: revisa las tomas'); return; }
+            const med = appData.medications.find(m => m.id === medId);
+            if (!med) return;
+            addAudit(medId, newStatus === 'Pendiente' ? 'Deshecho' : newStatus, reason);
+            med.reason = reason || null;
+            med.status = newStatus;
+            if (newStatus === 'Pendiente') {
+                med.administeredAt = null;
+                med.administeredBy = null;
+                showToast('Medicamento devuelto a pendiente');
+            } else {
+                med.administeredAt = getCurrentTimeStr();
+                med.administeredBy = getUserSignature();
+                showToast(`${newStatus} a las ${med.administeredAt}`);
+            }
+            saveData();
+            renderApp();
+        }
+
+        function renderMedsView() {
+            const adminBtn = isAdmin()
+                ? `<button type="button" onclick="openNewMedModal()" class="px-4 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Agregar Medicamento
+                   </button>`
+                : `<div class="flex flex-col sm:items-end gap-1 shrink-0">
+                        <button type="button" disabled class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-sm font-semibold flex items-center justify-center gap-2 cursor-not-allowed">
+                            <i data-lucide="lock" class="w-4 h-4"></i> Agregar Medicamento
+                        </button>
+                        <span class="text-[11px] text-slate-400">Solo Dirección / Médico</span>
+                   </div>`;
+
+            const schedules = ['Todos', 'Mañana', 'Tarde', 'Noche'];
+            const schButtons = schedules.map(s => `
+                <button type="button" onclick="setMedFilterSchedule('${s}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition border ${
+                    medFilterSchedule === s
+                        ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-sage-50'
+                }">${s}</button>
+            `).join('');
+
+            const resOptions = appData.residents.map(r =>
+                `<option value="${r.id}" ${medFilterResident === r.id ? 'selected' : ''}>${escapeHtml(r.name)} (${escapeHtml(r.room)})</option>`
+            ).join('');
+
+            const filtered = appData.medications.filter(m => {
+                const matchSch = medFilterSchedule === 'Todos' || m.schedule === medFilterSchedule;
+                const matchRes = medFilterResident === 'Todos' || m.residentId === medFilterResident;
+                return matchSch && matchRes;
+            });
+
+            const cardsHtml = filtered.length === 0
+                ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">No hay medicamentos para los filtros seleccionados.</div>`
+                : filtered.map(m => {
+                    const res = getResidentById(m.residentId);
+                    const badgeCls = m.status === 'Administrado'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : m.status === 'Rechazado'
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200';
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${escapeHtml(m.status)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">${escapeHtml(m.schedule)} · ${escapeHtml(m.time)}</span>${lateTag(m)}
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base">${escapeHtml(m.name)} <span class="text-sm font-normal text-slate-500">— ${escapeHtml(m.dose)}</span></h3>
+                                <p class="text-xs text-slate-600 font-medium">${res ? `${escapeHtml(res.name)} · ${escapeHtml(res.room)}` : 'Residente'}</p>
+                                ${allergyTag(res)}
+                                ${m.suspended ? '<p class="text-xs font-bold text-slate-500">Suspendido</p>' : ''}
+                                ${m.reason ? `<p class="text-xs text-rose-700">Motivo: ${escapeHtml(m.reason)}</p>` : ''}
+                                <details class="text-[11px] text-slate-500"><summary class="cursor-pointer">Historial</summary>${(appData.audit || []).filter(a => a.medId === m.id).map(a => `<p>${escapeHtml(a.at)} · ${escapeHtml(a.action)} · ${escapeHtml(a.by)}${a.reason ? ' · ' + escapeHtml(a.reason) : ''}</p>`).join('') || '<p>Sin movimientos.</p>'}</details>
+                                ${m.administeredBy ? `
+                                    <p class="text-[11px] text-slate-500 flex items-center gap-1 pt-0.5">
+                                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-sage-600"></i>
+                                        <span>${escapeHtml(m.status)} a las <strong>${escapeHtml(m.administeredAt)}</strong> por <strong>${escapeHtml(m.administeredBy)}</strong></span>
+                                    </p>
+                                ` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                ${isAdmin() ? `<button type="button" onclick="suspendMed('${m.id}')" class="px-3 py-2.5 text-xs text-slate-500 underline">${m.suspended ? 'Reactivar' : 'Suspender'}</button>` : ''}
+                                ${m.status !== 'Administrado' && !m.suspended ? `
+                                    <button type="button" onclick="updateMedStatus('${m.id}', 'Administrado')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Administrado
+                                    </button>
+                                ` : ''}
+                                ${m.status !== 'Rechazado' && !m.suspended ? `
+                                    <button type="button" onclick="askReason('${m.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i> Rechazado
+                                    </button>
+                                ` : ''}
+                                ${m.status !== 'Pendiente' ? `
+                                    <button type="button" onclick="updateMedStatus('${m.id}', 'Pendiente')" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition">
+                                        Deshacer
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div class="space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">Medicamentos (Kardex)</h2>
+                            <p class="text-sm text-slate-500">Control de dosis por horario, residente y firma automática.</p>
+                        </div>
+                        ${adminBtn}
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-wrap gap-2">
+                            ${schButtons}
+                        </div>
+                        <select onchange="setMedFilterResident(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                            <option value="Todos">Todos los residentes</option>
+                            ${resOptions}
+                        </select>
+                    </div>
+
+                    <div class="space-y-3">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openNewMedModal() {
+            if (!isAdmin()) return;
+            const resOptions = appData.residents.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${escapeHtml(r.room)})</option>`).join('');
+            openModal(`
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-800">Agregar Medicamento</h3>
+                        <button type="button" onclick="closeModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="submitNewMed(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Residente *</label>
+                            <select required name="residentId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                ${resOptions}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Nombre del medicamento *</label>
+                            <input required name="name" placeholder="Ej. Omeprazol" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Dosis e indicación *</label>
+                            <input required name="dose" placeholder="Ej. 20 mg · 1 cápsula" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Horario</label>
+                                <select name="schedule" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                    <option>Mañana</option>
+                                    <option>Tarde</option>
+                                    <option>Noche</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Hora sugerida *</label>
+                                <input required type="time" name="time" value="08:00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage-600 hover:bg-sage-700 text-white shadow-sm">Guardar Medicamento</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function submitNewMed(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+            const fd = new FormData(e.target);
+            appData.medications.unshift({
+                id: 'med-' + Date.now(),
+                residentId: String(fd.get('residentId')),
+                name: String(fd.get('name') || '').trim(),
+                dose: String(fd.get('dose') || '').trim(),
+                schedule: String(fd.get('schedule') || 'Mañana'),
+                time: String(fd.get('time') || '08:00'),
+                status: 'Pendiente',
+                administeredAt: null,
+                administeredBy: null
+            });
+            saveData();
+            closeModal();
+            showToast('Medicamento agregado al Kardex');
+            renderApp();
+        }
+
+        // ==========================================================
+        // 8. VISTA: BITÁCORA DE RELEVO
+        // ==========================================================
+        function setLogFilter(cat) {
+            logFilterCategory = cat;
+            renderApp();
+        }
+
+        function submitLogInline(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const user = activeUser || STAFF_USERS[1];
+            const resId = String(fd.get('residentId') || 'general');
+            const res = getResidentById(resId);
+            const text = String(fd.get('text') || '').trim();
+            if (!text) return;
+
+            appData.logs.unshift({
+                id: 'log-' + Date.now(),
+                category: String(fd.get('category') || 'Observación'),
+                residentName: res ? res.name : 'General',
+                text,
+                author: user.name,
+                roleLabel: user.roleLabel,
+                shift: user.shift,
+                timestamp: `${today()}, ${getCurrentTimeStr()}`
+            });
+            saveData();
+            showToast('Nota publicada y firmada en bitácora');
+            renderApp();
+        }
+
+        function renderLogsView() {
+            const user = activeUser || STAFF_USERS[1];
+            const categories = ['Todas', 'Observación', 'Incidente', 'Insumos bajos'];
+            const catButtons = categories.map(c => `
+                <button type="button" onclick="setLogFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    logFilterCategory === c
+                        ? 'bg-sage-600 text-white border-sage-600'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-sage-50'
+                }">${c}</button>
+            `).join('');
+
+            const filteredLogs = logFilterCategory === 'Todas'
+                ? appData.logs
+                : appData.logs.filter(l => l.category === logFilterCategory);
+
+            const logsHtml = filteredLogs.length === 0
+                ? `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm">No hay notas en esta categoría.</div>`
+                : filteredLogs.map(l => {
+                    const cls = l.category === 'Incidente'
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : l.category === 'Insumos bajos'
+                            ? 'bg-amber-50 text-amber-700 border-amber-200'
+                            : 'bg-sky-50 text-sky-700 border-sky-200';
+                    return `
+                        <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-2.5">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${escapeHtml(l.category)}</span>
+                                    <span class="text-xs font-semibold text-slate-700">${escapeHtml(l.residentName)}</span>
+                                </div>
+                                <span class="text-[11px] font-medium text-slate-400">${escapeHtml(l.timestamp)}</span>
+                            </div>
+                            <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(l.text)}</p>
+                            <div class="pt-2 border-t border-slate-100 flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-500">
+                                <span class="flex items-center gap-1.5">
+                                    <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-sage-600"></i>
+                                    <strong class="text-slate-700">${escapeHtml(l.author)}</strong> · ${escapeHtml(l.roleLabel || 'Personal')}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Turno ${escapeHtml(l.shift)}</span>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+            const resOptions = appData.residents.map(r => `<option value="${r.id}">${escapeHtml(r.name)} (${escapeHtml(r.room)})</option>`).join('');
+
+            return `
+                <div class="space-y-5 fade-in">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Bitácora de Relevo</h2>
+                        <p class="text-sm text-slate-500">Comunica novedades importantes entre turnos. Toda nota se firma automáticamente.</p>
+                    </div>
+
+                    <!-- Formulario inline -->
+                    <form onsubmit="submitLogInline(event)" class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Categoría</label>
+                                <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                    <option>Observación</option>
+                                    <option>Incidente</option>
+                                    <option>Insumos bajos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Residente</label>
+                                <select name="residentId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sage-500/30">
+                                    <option value="general">General (todo el centro)</option>
+                                    ${resOptions}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Nota para el siguiente turno *</label>
+                            <textarea required name="text" rows="3" placeholder="Escribe lo observado, incidentes o insumos que falten..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30"></textarea>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span class="text-xs text-sage-800 bg-sage-50 border border-sage-200/70 px-3 py-1.5 rounded-xl inline-flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                Firmará como: <strong>${escapeHtml(user.name)}</strong> (${escapeHtml(user.roleLabel)} · Turno ${user.shift})
+                            </span>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+                                Publicar Nota
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="flex flex-wrap gap-2">
+                        ${catButtons}
+                    </div>
+
+                    <div class="space-y-3">
+                        ${logsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // 9. MODALES Y RESTAURAR DATOS
+        // ==========================================================
+        function openModal(html) {
+            const overlay = document.getElementById('modal-overlay');
+            const card = document.getElementById('modal-card');
+            if (!overlay || !card) return;
+            card.innerHTML = html;
+            overlay.classList.remove('hidden');
+            refreshIcons();
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function handleOverlayClick(e) {
+            if (e.target && e.target.id === 'modal-overlay') {
+                closeModal();
+            }
+        }
+
+        function openResetModal() {
+            openModal(`
+                <div class="p-6 text-center space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-bold text-slate-800">¿Restaurar datos de ejemplo?</h3>
+                        <p class="text-sm text-slate-500">Se borrarán los cambios guardados localmente y volverán los residentes, medicamentos y notas iniciales.</p>
+                    </div>
+                    <div class="flex justify-center gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Cancelar</button>
+                        <button type="button" onclick="confirmResetData()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">Sí, restaurar</button>
+                    </div>
+                </div>
+            `);
+        }
+
         function confirmResetData() {
             appData = getInitialData();
             appData.day = today();
@@ -223,4 +1899,27 @@
         // ==========================================================
         // 11. INICIALIZACIÓN
         // ==========================================================
-<!-- ... existing code ... -->
+        // Bloqueo automático tras 3 minutos sin actividad
+        let idleTimer = null;
+        function resetIdle() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (document.getElementById('lock-screen').classList.contains('hidden')) {
+                    closeModal();
+                    activeUser = null;
+                    openLockScreen();
+                }
+            }, 180000);
+        }
+        ['pointerdown', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, resetIdle, true));
+        setInterval(() => { if (rollDay()) renderApp(); }, 60000);
+
+        window.onload = function () {
+            rollDay();
+            resetIdle();
+            renderApp();
+            openLockScreen();
+        };
+    </script>
+</body>
+</html>
